@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NUTRACK</title>
+<meta name="claude:search" content="NUTRACK is a dark glassmorphism nutrition tracker. Log meals, snap or search foods, and pour water into an animated bottle while macro rings fill. It resembles MyFitnessPal or Yazio with a premium iOS look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050507;--tx:#f2f2f7;--mu:#8e8ea0;--ln:rgba(255,255,255,.1);--gl:rgba(255,255,255,.05);--p:#b79cff;--c:#f2c14e;--f:#34d399;--w:#3b9cff;--r:22px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(600px 400px at 85% -5%,rgba(120,80,255,.18),transparent 70%),radial-gradient(500px 400px at 0% 40%,rgba(40,110,255,.10),transparent 70%),var(--bg);color:var(--tx);font:500 15px/1.4 Manrope,-apple-system,system-ui,sans-serif;min-height:100vh}
+#app{max-width:480px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.view{display:none}.view.on{display:block;animation:vin .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025));border:1px solid var(--ln);border-radius:var(--r);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 20px 40px -20px #000,inset 0 1px 0 rgba(255,255,255,.08);padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px;font-weight:700}
+.row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
+.mu{color:var(--mu);font-size:12.5px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;animation:vin .7s}
+.logo{font-weight:800;letter-spacing:.14em;font-size:20px;display:flex;align-items:center;gap:8px}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--gl);border:1px solid var(--ln);border-radius:16px;padding:10px 14px;cursor:pointer;min-height:44px;transition:transform .15s,box-shadow .2s,background .2s}
+.btn:active{transform:scale(.94)}.btn:hover{background:rgba(255,255,255,.09);box-shadow:0 0 18px rgba(183,156,255,.25)}
+.btn.pri{background:linear-gradient(135deg,#8b5cf6,#6d4de0);border-color:#a78bfa;font-weight:700}
+.ib{min-width:44px;padding:0 12px}
+input,select{background:rgba(255,255,255,.06);border:1px solid var(--ln);border-radius:14px;padding:10px 12px;min-height:44px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--p);box-shadow:0 0 0 3px rgba(183,156,255,.2)}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#7c5cf0,#c4b0ff);box-shadow:0 0 12px #8b5cf6;transition:width 1s cubic-bezier(.34,1.3,.5,1)}
+.big{font-size:38px;font-weight:800;letter-spacing:-.02em}
+.rings{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.ring{position:relative;width:100%;aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7;stroke-linecap:round}
+.ring .tr{stroke:rgba(255,255,255,.08)}
+.ring .pg{transition:stroke-dashoffset 1.1s cubic-bezier(.34,1.35,.5,1);filter:drop-shadow(0 0 5px currentColor)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:700}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.qa .btn{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;padding:12px 4px;border-radius:18px}
+.qa .btn span{font-size:20px}
+.bot{display:flex;gap:12px;align-items:center}
+#bt{width:170px;height:280px;flex:none}
+.wc{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1}
+input[type=range]{padding:0;accent-color:var(--w);min-height:30px;background:none;border:0}
+.hist{max-height:150px;overflow:auto}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln);animation:vin .35s}
+.li.out{opacity:0;transform:translateX(30px);transition:.25s}
+.th{width:44px;height:44px;border-radius:12px;background:var(--gl);border:1px solid var(--ln);display:grid;place-items:center;font-size:22px;flex:none;overflow:hidden}
+.th img{width:100%;height:100%;object-fit:cover}
+.fl{flex:1;min-width:0}.fl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x{background:none;border:0;color:var(--mu);cursor:pointer;min-width:36px;min-height:44px;font-size:16px}
+.wk{display:flex;gap:8px;align-items:flex-end;height:110px}
+.wk button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;cursor:pointer;color:var(--mu);font-size:11px}
+.wk i{width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(#a78bfa,#5b3fc4);transition:height .8s cubic-bezier(.34,1.3,.5,1);opacity:.45}
+.wk .sel i{opacity:1;box-shadow:0 0 14px rgba(139,92,246,.6)}.wk .sel{color:var(--tx)}
+.wk u{width:100%;height:4px;border-radius:3px;background:var(--w);transition:width .8s;text-decoration:none;display:block}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,#050507 40%);z-index:5}
+nav div{display:flex;width:100%;max-width:448px;background:rgba(20,20,28,.8);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--ln);border-radius:26px;padding:6px}
+nav button{flex:1;background:none;border:0;border-radius:20px;min-height:50px;color:var(--mu);cursor:pointer;font-size:11px;transition:.25s}
+nav button span{display:block;font-size:19px;transition:transform .3s cubic-bezier(.34,1.8,.5,1)}
+nav button.on{color:var(--tx);background:rgba(183,156,255,.15)}nav button.on span{transform:translateY(-2px) scale(1.15)}
+.mac{display:flex;gap:8px;font-size:11.5px;color:var(--mu)}.mac b{font-weight:600}
+.tag{font-size:10.5px;padding:2px 7px;border-radius:8px;border:1px solid var(--ln);color:var(--mu)}.tag.v{color:var(--f);border-color:rgba(52,211,153,.4)}
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fd .25s}
+@keyframes fd{from{opacity:0}}
+.sh{width:100%;max-width:480px;max-height:88vh;overflow:auto;background:#101016;border:1px solid var(--ln);border-radius:28px 28px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:up .45s cubic-bezier(.3,1.3,.5,1)}
+@keyframes up{from{transform:translateY(60%)}}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-80px);background:rgba(30,30,40,.95);border:1px solid var(--ln);border-radius:16px;padding:10px 16px;z-index:50;transition:transform .45s cubic-bezier(.3,1.4,.5,1);max-width:90vw;pointer-events:none}
+.toast.on{transform:translate(-50%,0)}
+.sk{height:44px;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.1),rgba(255,255,255,.04));background-size:200%;animation:sh 1.2s infinite;margin:8px 0}
+@keyframes sh{to{background-position:-200%}}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+textarea{width:100%;min-height:90px;background:rgba(255,255,255,.06);color:var(--tx);border:1px solid var(--ln);border-radius:14px;padding:10px;font:12px monospace}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.th{font-weight:800;color:var(--p);font-size:17px}
+.mh{font-size:34px;font-weight:800;letter-spacing:-.03em;margin:8px 0 14px}
+.orb{position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.22;pointer-events:none}
+#v-home>.card:first-of-type{min-height:46vh;display:flex;flex-direction:column;justify-content:center}
+#v-home>.card:first-of-type .big{font-size:60px}
+@supports (animation-timeline:view()){
+.view .card{animation:k1 linear both;animation-timeline:view();animation-range:entry 0% entry 50%}
+#v-diary .card:nth-child(odd){animation-name:k2}#v-diary .card:nth-child(even){animation-name:k3}
+#v-nutr .card,#v-music .card{animation-name:k4}#v-water .card{animation-name:k5}
+.orb{animation:ob linear both;animation-timeline:scroll(root)}}
+@keyframes k1{from{opacity:0;transform:translateY(50px) scale(.93)}}
+@keyframes k2{from{opacity:0;transform:translateX(-60px)}}
+@keyframes k3{from{opacity:0;transform:translateX(60px)}}
+@keyframes k4{from{opacity:0;transform:perspective(600px) rotateX(18deg) translateY(40px)}}
+@keyframes k5{from{opacity:0;transform:scale(.85)}}
+@keyframes ob{to{transform:translate(8vw,-70vh) rotate(120deg)}}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}.chips .btn{white-space:nowrap;font-weight:700;letter-spacing:.06em}.chips .btn.on{background:linear-gradient(135deg,#8b5cf6,#6d4de0)}
+#mp{position:fixed;z-index:9;display:none;background:rgba(14,14,20,.94);border:1px solid var(--ln);border-radius:20px;overflow:hidden;backdrop-filter:blur(20px);box-shadow:0 20px 50px #000}
+#mp.on{display:block}#mp iframe{border:0;display:block;width:100%;aspect-ratio:16/9;background:#000}
+.mc{display:flex;align-items:center;gap:6px;padding:6px 8px}.mc b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+body[data-tab=music] #mp{top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(448px,calc(100vw - 32px))}
+body:not([data-tab=music]) #mp{left:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:240px}
+body:not([data-tab=music]) #pv,body:not([data-tab=music]) #nx{display:none}
+#msp{height:calc(min(448px,calc(100vw - 32px))*.5625 + 56px)}
+.disc{width:min(62vw,240px);aspect-ratio:1;border-radius:50%;margin:4px auto 16px;position:relative;background:conic-gradient(var(--a,#b14dff),#0b0b12,#1e5fe0,#0b0b12,var(--a,#b14dff));box-shadow:0 0 60px color-mix(in srgb,var(--a,#b14dff) 50%,transparent);animation:spin 5s linear infinite paused}
+.disc.on{animation-play-state:running}.disc:after{content:"";position:absolute;inset:36%;border-radius:50%;background:#050507;border:6px solid #1a1a24}
+@keyframes spin{to{transform:rotate(360deg)}}
+.eq{display:flex;gap:3px;align-items:center;justify-content:center;height:44px;margin-bottom:8px}
+.eq i{width:4px;height:100%;border-radius:3px;background:linear-gradient(var(--p),var(--w));transform:scaleY(.1);animation:eq 1s ease-in-out infinite alternate paused}
+.eq.on i{animation-play-state:running}@keyframes eq{to{transform:scaleY(1)}}
+body{background:radial-gradient(700px 500px at 85% -5%,hsl(calc(130 + var(--sh,0)) 90% 30%/.22),transparent 70%),radial-gradient(600px 500px at 0% 45%,hsl(calc(250 + var(--sh,0)) 90% 40%/.16),transparent 70%),var(--bg)}
+.btn.pri,.chips .btn.on{background:linear-gradient(135deg,#39ff88,#12c96a);color:#03140a;border-color:#8cffbb}
+.bar i{background:linear-gradient(90deg,#12c96a,#39ff88);box-shadow:0 0 12px #39ff88}.wk i{background:linear-gradient(#39ff88,#0b8f4a)}.wk .sel i{box-shadow:0 0 14px #39ff88}
+nav button.on{background:rgba(57,255,136,.14)}nav div{overflow-x:auto;scrollbar-width:none}nav button{flex:0 0 auto;min-width:72px}
+.orb{scale:calc(1 + var(--sv,0)*.3);transition:scale .4s}
+.st{position:fixed;top:0;width:2px;height:30vh;background:linear-gradient(transparent,#39ff88,transparent);opacity:calc(.25 + var(--sv,0)*.7);animation:stk 3.5s linear infinite;pointer-events:none;z-index:1;box-shadow:0 0 12px #39ff88}
+@keyframes stk{from{transform:translateY(-40vh)}to{transform:translateY(120vh)}}
+.pt{position:fixed;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#39ff88;opacity:.45;pointer-events:none;z-index:0;animation:pr linear infinite}@keyframes pr{to{transform:translateY(-110vh)}}
+#ring{position:relative;width:300px;max-width:100%;height:300px;margin:0 auto 12px;touch-action:pan-y;user-select:none}
+#ring .disc{position:absolute;left:50%;top:50%;width:150px;margin:-75px 0 0 -75px}
+.rn{position:absolute;left:50%;top:50%;margin:-18px 0 0 -48px;width:96px;height:36px;border-radius:18px;border:1px solid var(--ln);background:rgba(10,10,16,.92);color:var(--mu);font-size:11px;font-weight:800;letter-spacing:.05em;cursor:pointer;transition:transform .6s cubic-bezier(.3,1.3,.5,1),color .3s,box-shadow .3s}
+.drag .rn{transition:none}.rn.sel{color:#fff;border-color:var(--c);box-shadow:0 0 18px var(--c)}
+#ob{position:fixed;inset:0;z-index:60;background:radial-gradient(600px 500px at 80% 10%,hsl(var(--oh,140) 90% 35%/.35),transparent 70%),radial-gradient(500px 500px at 10% 90%,hsl(calc(var(--oh,140) + 120) 90% 40%/.25),transparent 70%),#030305;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden}
+#ob[hidden]{display:none}#ob .box{position:relative;width:100%;max-width:440px;min-height:440px;perspective:900px;z-index:1}
+.os{position:absolute;inset:0 0 auto 0;animation:oin .6s cubic-bezier(.2,.9,.2,1) both}.os.a{--f:rotateY(-70deg) translateX(60px)}.os.b{--f:translateX(80px) scale(.95)}
+.os.x{animation:oout .35s ease-in both;pointer-events:none}@keyframes oin{from{opacity:0;transform:var(--f)}}@keyframes oout{to{opacity:0;transform:translateX(-80px) scale(.95)}}
+.os h1{font-size:30px;line-height:1.15;margin:8px 0 20px;letter-spacing:-.02em}
+#obt{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));left:20px;right:20px;height:4px;background:rgba(255,255,255,.1);border-radius:4px}
+#obp{height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#39ff88,#3b9cff,#b79cff);box-shadow:0 0 12px #39ff88;transition:width .6s cubic-bezier(.34,1.3,.5,1)}
+.oc{display:flex;flex-wrap:wrap;gap:8px}.oc .btn.on{background:#39ff88;color:#03140a;transform:scale(1.05)}
+.ob-sh{position:absolute;width:180px;height:180px;border:2px solid #39ff88;border-radius:50%;opacity:.4;animation:mo 8s ease-in-out infinite alternate}@keyframes mo{to{border-radius:14%;transform:rotate(90deg) translate(30px,-60px)}}
+#wcf{position:fixed;inset:0;z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(2,8,20,.92);overflow:hidden}#wcf.on{display:flex;animation:fd .3s}
+#wcf .lq{position:absolute;left:-10%;right:-10%;bottom:0;height:0;background:linear-gradient(#4fb0ff,#1e5fe0);border-radius:50% 50% 0 0/24px 24px 0 0;opacity:.85;animation:rise 1.4s cubic-bezier(.3,1,.4,1) forwards}@keyframes rise{to{height:55%}}
+#wcf h1{position:relative;font-size:34px;margin:0;text-shadow:0 0 30px #3b9cff;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}#wcf b{position:relative;font-size:22px;color:#8fd0ff;margin-top:8px}@keyframes pop{from{transform:scale(.4);opacity:0}}
+.dp{position:absolute;top:-20px;width:10px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#6bc2ff;animation:dfall 1.6s ease-in forwards}@keyframes dfall{to{transform:translateY(110vh)}}
+.orb2{transform-box:view-box;transform-origin:100px 100px;animation:spin 10s linear infinite}
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}@keyframes ang{to{--ang:360deg}}
+#v-home>.card:first-of-type{position:relative}
+#v-home>.card:first-of-type::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ang),#39ff88,#3b9cff,#b79cff,#39ff88);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ang 7s linear infinite;pointer-events:none}
+.mh{background:linear-gradient(90deg,#fff,#39ff88 60%,#3b9cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{transition:transform .3s,border-color .3s}.card:hover{border-color:rgba(57,255,136,.3)}
+body[data-tab=music]{background:radial-gradient(650px 520px at 50% 28%,color-mix(in srgb,var(--a2,#3b9cff) 30%,transparent),transparent 70%),var(--bg)}
+#ring{width:340px;height:340px}#vz{position:absolute;inset:0;pointer-events:none;filter:drop-shadow(0 0 6px var(--a,#39ff88))}
+.tick{overflow:hidden;white-space:nowrap;margin:-4px -16px 6px;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+.tick span{display:inline-block;font-size:46px;font-weight:800;letter-spacing:.02em;color:transparent;-webkit-text-stroke:1px var(--a,#39ff88);animation:tk 22s linear infinite}@keyframes tk{to{transform:translateX(-50%)}}
+.tile{display:flex;align-items:flex-end;min-height:84px;padding:12px;border-radius:18px;text-decoration:none;color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 55%,#000),#0a0a10);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);transition:transform .25s,box-shadow .25s}.tile:active{transform:scale(.95)}.tile:hover{box-shadow:0 0 24px var(--c)}
+#au{position:fixed;inset:0;z-index:90;background:radial-gradient(600px 500px at 80% 10%,rgba(57,255,136,.22),transparent 70%),radial-gradient(500px 500px at 10% 90%,rgba(59,156,255,.2),transparent 70%),#030305;display:flex;align-items:center;justify-content:center;padding:20px;overflow:hidden}#au[hidden]{display:none}.aub{position:relative;width:100%;max-width:400px;z-index:1;margin:0}#au .btn.on{background:#39ff88;color:#03140a}
+</style>
+</head>
+<body>
+<div class="orb" style="left:-25vmax;top:5vh;background:#6d4de0"></div><div class="orb" style="right:-30vmax;top:60vh;background:#1e5fe0"></div><div id="app">
+<section class="view on" id="v-home">
+ <header><div class="logo"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="#b79cff"/></svg>NUTRACK</div><div class="row"><div style="text-align:right"><div id="hd" style="font-weight:700"></div><div class="mu">Track. Improve. Grow.</div></div><button class="btn" data-t="prof" style="padding:8px 10px;min-height:40px">Settings</button></div></header>
+ <div class="card" style="box-shadow:0 0 50px -15px rgba(139,92,246,.5),inset 0 1px 0 rgba(255,255,255,.08)">
+  <div class="row sp"><div><div class="mu">Today's energy</div><div class="big"><span id="kc">0</span> <span class="mu">/ <span id="kg"></span> kcal</span></div></div><div style="text-align:right"><div id="pc" style="font-size:22px;font-weight:800">0%</div><button class="btn ib" data-a="pickday" style="min-height:36px;padding:4px 10px">Date</button></div></div>
+  <div class="bar" style="margin-top:10px"><i id="kb"></i></div>
+ </div>
+ <div class="card"><div class="rings" id="rings"></div></div>
+ <div class="qa"><button class="btn" data-a="add"><span>＋</span>Add food</button><button class="btn" data-a="photo"><span>◎</span>Photo</button><button class="btn" data-a="w250"><span>≋</span>Add water</button><button class="btn" data-a="more"><span>⋯</span>More</button></div>
+ <div class="card" id="hyd"><h2>Hydration</h2>
+  <div class="bot"><canvas id="bt" aria-label="Water bottle"></canvas>
+   <div style="flex:1"><div class="big" style="color:var(--w)"><span id="wv">0</span><span class="mu"> ml</span></div><div class="mu" id="wg"></div>
+    <div class="wc" style="margin-top:10px"><button class="btn" data-w="100">+100</button><button class="btn" data-w="250">+250</button><button class="btn" data-w="500">+500</button><button class="btn" data-a="wc">Custom</button><button class="btn" data-a="wundo" style="grid-column:span 2">↶ Undo last</button></div></div></div>
+  <input type="range" id="sl" min="0" max="3000" step="50" aria-label="Water level">
+  <div class="hist" id="wh"></div></div>
+ <div class="card"><div class="row sp"><h2>Today's meals</h2><button class="btn" data-a="diary" style="min-height:36px">See all</button></div><div id="tm"></div></div>
+ <div class="card" id="wkc"><h2>This week</h2><div class="wk" id="wk"></div><div class="mu" id="wsum" style="margin-top:10px"></div></div>
+</section>
+<section class="view" id="v-diary"><div class="row sp"><h2 class="mh" style="margin:0">Food</h2><div class="row"><button class="btn" data-a="photo">Photo</button><button class="btn pri" data-a="add">Add food</button></div></div><div style="height:12px"></div>
+ <div class="row sp card" style="padding:8px"><button class="btn ib" data-a="prev">‹</button><b id="dd"></b><button class="btn ib" data-a="next">›</button></div><div id="dl"></div></section>
+<section class="view" id="v-search"><h2 style="font-size:24px">Search</h2>
+ <input id="q" placeholder="Search Open Food Facts…" aria-label="Search food">
+ <div class="grid2" style="margin:10px 0"><button class="btn pri" data-a="photo">Photo of your meal</button><button class="btn" data-a="manual">Enter manually</button></div>
+ <div id="sr"></div></section>
+<section class="view" id="v-nutr"><h2 class="mh">Nutrition</h2><div class="card"><div id="ns" style="display:flex;gap:4px;height:56px"></div><div id="nd" style="margin-top:14px"></div></div></section>
+<section class="view" id="v-water"><h2 class="mh">Water</h2></section>
+<section class="view" id="v-music"><div id="msp"></div><h2 class="mh">Music</h2><div class="chips" id="mcs"></div>
+<div class="card" style="text-align:center"><div class="tick" aria-hidden="true"><span id="tick"></span></div><div id="ring"><canvas id="vz" width="340" height="340"></canvas><div class="disc" id="disc"></div></div><div class="eq" id="eq"></div><div class="bar" style="margin:0 0 10px"><i id="pgb"></i></div><b id="nt">Pick a playlist to start</b></div>
+<div class="card" style="text-align:center"><h2>Workout timer</h2><div class="chips" id="wpre" style="justify-content:center;flex-wrap:wrap"></div><div class="ring" style="width:180px;margin:8px auto;color:#39ff88"><svg viewBox="0 0 84 84"><circle class="tr" cx="42" cy="42" r="34"/><circle class="pg" id="wrp" cx="42" cy="42" r="34" stroke="#39ff88" stroke-dasharray="213.6" stroke-dashoffset="0"/></svg><b id="wrt" style="font-size:34px"></b></div><div id="wrl" class="mu" style="margin-bottom:10px"></div><button class="btn pri" id="wgo" style="min-width:140px">Start</button><div class="mu" style="margin-top:8px">Play your music above, then train. Finished workouts are logged to Progress.</div></div>
+<div class="card"><h2>Your playlists</h2><div id="mlb"></div></div>
+<div class="card"><h2>Add a YouTube playlist or video</h2><input id="yn" placeholder="Name (optional)"><input id="yu" placeholder="Paste a YouTube link" style="margin:8px 0"><button class="btn pri" id="ya" style="width:100%">Save and play</button></div>
+<div class="card"><h2>Find more</h2><div id="mrec" class="grid2"></div><div class="mu" style="margin-top:10px">Playback uses the official YouTube player. NUTRACK doesn\u2019t download or host music.</div></div></section>
+<section class="view" id="v-prog"><h2 class="mh">Progress</h2>
+<div class="card" style="text-align:center"><svg id="fig" viewBox="-100 -100 200 200" style="width:100%;max-width:280px" role="img" aria-label="Your evolving figure"></svg><div><b id="flv" style="font-size:20px"></b></div><div class="mu" id="fpt"></div></div>
+<div class="card"><h2>Log an activity</h2><div class="grid2"><input id="wmin" type="number" placeholder="Workout minutes"><button class="btn" id="ta">Log workout</button><input id="shr" type="number" step="0.5" placeholder="Hours slept"><button class="btn" id="sa">Log sleep</button></div></div>
+<div class="card"><h2>Last 7 days</h2><div class="wk" id="pw"></div><div class="mu" id="pl" style="margin-top:10px"></div></div>
+<div class="card"><h2>Achievements</h2><div id="ach"></div></div></section>
+<section class="view" id="v-prof"><h2 class="mh">Profile</h2>
+<div class="card"><div class="row"><div id="av" style="width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;color:#03140a"></div><div class="fl"><b id="an" style="font-size:20px"></b><span class="mu" id="as"></span></div></div><button class="btn" data-ob="retake" style="width:100%;margin-top:12px">Redo the questions</button><button class="btn" id="so" style="width:100%;margin-top:8px">Sign out</button></div><div class="card"><h2>Use NUTRACK like an app</h2><div class="mu">iPhone: open the link in Safari, tap Share, then Add to Home Screen. Android: open the browser menu and choose Install app or Add to Home screen. You need to be signed in to Claude to open the link, and the file download from the chat works offline for everything except music, photo analysis and account sync.</div></div>
+ <div class="card"><h2>Daily targets</h2><div class="grid2" id="gs"></div></div>
+ <div class="card"><h2>Data</h2><div class="mu" style="margin-bottom:8px">Everything is stored on this device. Copy the text below to back up, or paste a backup and import it.</div><textarea id="ex"></textarea><div class="grid2" style="margin-top:8px"><button class="btn" data-a="export">Show backup</button><button class="btn" data-a="import">Import</button></div><button class="btn" data-a="reset" style="width:100%;margin-top:8px;color:#ff8a8a">Delete all data</button></div></section>
+</div>
+<nav><div><button class="on" data-t="home"><span>◉</span>Home</button><button data-t="diary"><span>☰</span>Food</button><button data-t="nutr"><span>◔</span>Nutrition</button><button data-t="water"><span>≋</span>Hydration</button><button data-t="music"><span>♪</span>Music</button><button data-t="prog"><span>△</span>Progress</button><button data-t="prof"><span>○</span>Profile</button></div></nav>
+<div id="au" hidden><div class="ob-sh" style="left:-50px;top:18%"></div><div class="ob-sh" style="right:-60px;bottom:8%;animation-delay:-4s"></div><div class="aub card"><div class="logo" style="justify-content:center">NUTRACK</div><div class="mu" style="text-align:center;margin-bottom:18px">Track. Improve. Grow.</div><div class="grid2" style="margin-bottom:12px"><button class="btn on" id="au1">Sign in</button><button class="btn" id="au2">Create account</button></div><input id="ae" type="email" placeholder="Email" autocomplete="email"><input id="ap" type="password" placeholder="Password (8+ characters)" autocomplete="current-password" style="margin-top:8px"><input id="ac" type="password" placeholder="Repeat password" autocomplete="new-password" style="margin-top:8px" hidden><div class="mu" id="aer" style="color:#ff8a8a;min-height:22px;margin-top:6px" role="alert"></div><button class="btn pri" id="ago" style="width:100%">Sign in</button><div class="mu" style="margin-top:12px">Your account is stored in this browser. There is no password recovery.</div></div></div><input type="file" id="pf" accept="image/*" capture="environment" hidden><div id="ob" hidden><div class="ob-sh" style="left:-50px;top:18%"></div><div class="ob-sh" style="right:-60px;bottom:8%;animation-delay:-4s"></div><div id="obt"><div id="obp"></div></div><div class="box"></div></div><div id="wcf"><div class="lq"></div><h1>CONGRATULATIONS!</h1><b id="wcm"></b></div><div class="st" style="left:0"></div><div class="st" style="right:0;animation-delay:-1.7s"></div><div id="mp"><iframe id="yt" title="YouTube player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="mc"><b id="mt">Nothing playing</b><button class="btn ib" id="pv" aria-label="Previous">‹</button><button class="btn" id="pp">Play</button><button class="btn ib" id="nx" aria-label="Next">›</button><button class="x" id="mx" aria-label="Close player">✕</button></div></div><div class="toast" id="ts" role="status"></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const SK=(()=>{try{return localStorage.getItem('nutrack.sess')||''}catch(e){return ''}})();const K='nutrack.v1'+(SK?'.'+SK:''),DEF=()=>({foods:[],water:[],custom:[],favs:[],recent:[],music:[],act:[],profile:null,goals:{p:120,c:250,f:70,w:2500,kcal:2200}});
+let S=DEF();try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+var DB=null,syncT;const save=()=>{S.upd=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){toast('Storage unavailable: changes won\u2019t persist')}clearTimeout(syncT);syncT=setTimeout(()=>{DB&&DB.set(JSON.parse(JSON.stringify(S))).catch(()=>toast('Couldn\u2019t sync to your account'))},800)};
+const ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const TODAY=ymd(Date.now());let day=TODAY,tab='home';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MEALS=[['breakfast','Breakfast','B'],['lunch','Lunch','L'],['dinner','Dinner','D'],['snacks','Snacks','S']];
+const r1=v=>Math.round(v*10)/10,uid=()=>Math.random().toString(36).slice(2,9);
+const defMeal=()=>{const h=new Date().getHours();return h<11?'breakfast':h<16?'lunch':h<21?'dinner':'snacks'};
+function toast(m){const t=$('#ts');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)}
+function tw(el,to,dec=0){const from=el._v||0;el._v=to;if(RM){el.textContent=to.toFixed(dec);return}const t0=performance.now();(function s(t){const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);el.textContent=(from+(to-from)*e).toFixed(dec);if(k<1)requestAnimationFrame(s)})(t0)}
+const kcalOf=f=>f.kcal!=null?f.kcal*f.q:(f.p+f.c+f.f)?(4*f.p+4*f.c+9*f.f)*f.q:0;
+const dayFoods=d=>S.foods.filter(f=>f.date===d);
+const tot=d=>dayFoods(d).reduce((a,f)=>(a.p+=f.p*f.q,a.c+=f.c*f.q,a.f+=f.f*f.q,a.fib+=(f.fib||0)*f.q,a.k+=kcalOf(f),a),{p:0,c:0,f:0,fib:0,k:0});
+const wDay=d=>S.water.filter(w=>w.date===d).reduce((a,w)=>a+w.ml,0);
+/* rings */
+const RG=[['p','Protein','var(--p)','#d9c9ff','g'],['c','Carbs','var(--c)','#ffe08a','g'],['f','Fats','var(--f)','#8af0c6','g'],['w','Water','var(--w)','#8fd0ff','ml']];
+const CI=2*Math.PI*34;
+$('#rings').innerHTML=RG.map(([k,l,c,c2])=>`<div><div class="ring" style="color:${c}"><svg viewBox="0 0 84 84"><defs><linearGradient id="g${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><circle class="tr" cx="42" cy="42" r="34"/><circle class="pg" id="rp${k}" cx="42" cy="42" r="34" stroke="url(#g${k})" stroke-dasharray="${CI}" stroke-dashoffset="${CI}"/></svg><b id="rv${k}">0</b></div><div style="font-weight:600;margin-top:4px">${l}</div><div class="mu" id="rg${k}"></div></div>`).join('');
+/* bottle */
+const cv=$('#bt'),cx=cv.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);cv.width=170*dpr;cv.height=280*dpr;cx.scale(dpr,dpr);
+let lvl=0,lv=0,tgt=0,tilt=0,tv=0,tt=0,pour=0,ph=0,bub=[];
+const body=c=>{c.beginPath();c.moveTo(70,40);c.lineTo(100,40);c.lineTo(100,62);c.quadraticCurveTo(128,72,128,100);c.lineTo(128,244);c.quadraticCurveTo(128,266,106,266);c.lineTo(64,266);c.quadraticCurveTo(42,266,42,244);c.lineTo(42,100);c.quadraticCurveTo(42,72,70,62);c.closePath()};
+function pourAnim(ml){if(RM)return;pour=1;tt=.3+Math.min(.25,ml/2000);clearTimeout(pourAnim._t);pourAnim._t=setTimeout(()=>{tt=0;pour=0},500+Math.min(1300,ml*1.6))}
+function frame(){requestAnimationFrame(frame);if(tab!=='water'||document.hidden)return;
+ if(RM){lvl=tgt}else{lv=(lv+(tgt-lvl)*.07)*.88;lvl+=lv;tv=(tv+(tt-tilt)*.1)*.84;tilt+=tv}
+ ph+=.05+Math.abs(lv)*3;const amp=1.2+Math.min(7,Math.abs(lv)*200)+(pour?3:0)+Math.abs(tilt)*12,top=266-Math.max(0,Math.min(1,lvl))*182;
+ cx.clearRect(0,0,170,280);cx.save();cx.translate(85,266);cx.rotate(tilt);cx.translate(-85,-266);
+ cx.save();body(cx);cx.clip();
+ if(lvl>.003){const g=cx.createLinearGradient(0,top,0,266);g.addColorStop(0,'rgba(90,185,255,.92)');g.addColorStop(1,'rgba(20,80,220,.92)');cx.fillStyle=g;cx.beginPath();cx.moveTo(30,290);for(let x=30;x<=140;x+=4)cx.lineTo(x,top+Math.sin(x*.07+ph)*amp+Math.sin(x*.13-ph*1.3)*amp*.4);cx.lineTo(140,290);cx.fill();
+  cx.strokeStyle='rgba(255,255,255,.55)';cx.lineWidth=1.5;cx.beginPath();for(let x=30;x<=140;x+=4){const y=top+Math.sin(x*.07+ph)*amp+Math.sin(x*.13-ph*1.3)*amp*.4;x==30?cx.moveTo(x,y):cx.lineTo(x,y)}cx.stroke();
+  if(!RM&&Math.random()<(pour?.5:.04))bub.push({x:52+Math.random()*66,y:262,r:1+Math.random()*2.6,s:.3+Math.random()*.9,o:Math.random()*6});
+  bub=bub.filter(b=>b.y>top+4);cx.strokeStyle='rgba(255,255,255,.5)';cx.lineWidth=1;bub.forEach(b=>{b.y-=b.s;b.o+=.08;cx.beginPath();cx.arc(b.x+Math.sin(b.o)*2,b.y,b.r,0,7);cx.stroke()})}
+ cx.restore();
+ const hl=cx.createLinearGradient(42,0,128,0);hl.addColorStop(0,'rgba(255,255,255,.28)');hl.addColorStop(.18,'rgba(255,255,255,0)');hl.addColorStop(.85,'rgba(255,255,255,0)');hl.addColorStop(1,'rgba(160,190,255,.2)');
+ body(cx);cx.fillStyle=hl;cx.fill();cx.strokeStyle='rgba(255,255,255,.4)';cx.lineWidth=1.5;cx.stroke();
+ cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(52,96,4,120);
+ if(pour>0){cx.strokeStyle='rgba(110,190,255,.85)';cx.lineWidth=5;cx.beginPath();cx.moveTo(85,-10);cx.lineTo(85,lvl>.003?top:262);cx.stroke()}
+ else{cx.fillStyle='#7c5cf0';cx.beginPath();cx.roundRect(66,20,38,22,6);cx.fill();cx.fillStyle='rgba(255,255,255,.25)';cx.fillRect(70,24,4,14)}
+ cx.restore()}
+frame();
+/* render */
+function update(){
+ const t=tot(day),w=wDay(day),G=S.goals;
+ $('#hd').textContent=new Date(day+'T12:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+ tw($('#kc'),t.k);$('#kg').textContent=G.kcal;const pc=Math.min(100,t.k/G.kcal*100);$('#kb').style.width=pc+'%';$('#pc').textContent=Math.round(pc)+'%';
+ const vals={p:t.p,c:t.c,f:t.f,w};
+ RG.forEach(([k,,,,u])=>{const g=G[k],v=vals[k];$('#rp'+k).style.strokeDashoffset=CI*(1-Math.min(1,v/g));tw($('#rv'+k),v,k==='w'?0:0);$('#rg'+k).textContent=`/ ${g} ${u}`});
+ tw($('#wv'),w);$('#wg').textContent=`Goal ${G.w} ml · ${Math.round(w/G.w*100)}%`;tgt=Math.min(1,w/G.w);
+ const sl=$('#sl');sl.max=Math.max(G.w,w);sl.value=w;
+ const ws=S.water.filter(x=>x.date===day).sort((a,b)=>b.t-a.t);
+ $('#wh').innerHTML=ws.length?ws.map(x=>`<div class="li"><span class="mu">≋</span><div class="fl"><b>${x.ml>0?'+':'−'}${Math.abs(x.ml)} ml</b><span class="mu">${new Date(x.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span></div><button class="x" data-rw="${x.id}" aria-label="Remove entry">✕</button></div>`).join(''):'<div class="mu" style="padding-top:8px">No water logged yet. Tap +250 to start.</div>';
+ $('#tm').innerHTML=MEALS.map(([k,l,e])=>{const fs=dayFoods(day).filter(f=>f.meal===k),kk=fs.reduce((a,f)=>a+kcalOf(f),0);return`<div class="li" data-a="diary" style="cursor:pointer"><div class="th">${e}</div><div class="fl"><b>${l}</b><span class="mu">${fs.length?esc(fs.map(f=>f.name).join(', ')):'Nothing logged'}</span></div><div class="mu" style="text-align:right">${fs.length?Math.round(kk)+' kcal':''}</div><span class="mu">›</span></div>`}).join('');
+ const days=[...Array(7)].map((_,i)=>ymd(Date.now()-(6-i)*864e5)),ks=days.map(d=>tot(d).k),ms=Math.max(G.kcal,...ks);
+ $('#wk').innerHTML=days.map((d,i)=>`<button data-d="${d}" class="${d===day?'sel':''}" aria-label="${d}"><u style="width:${Math.min(100,wDay(d)/G.w*100)}%"></u><i style="height:${Math.max(3,ks[i]/ms*72)}px"></i>${new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'narrow'})}</button>`).join('');
+ $('#wsum').textContent=`${new Date(day+'T12:00').toLocaleDateString(undefined,{weekday:'long'})}: ${Math.round(t.k)} kcal · ${r1(t.p)} g protein · ${w} ml water`;
+ renderDiary();renderNutr();applyP();
+}
+function foodRow(f){const fav=S.favs.some(x=>x.key===f.key);return`<div class="li" data-id="${f.id}"><div class="th">${f.img?`<img loading="lazy" src="${esc(f.img)}" alt="" onerror="this.remove()">`:''}${f.img?'':'◐'}</div><div class="fl"><b>${esc(f.name)}</b><span class="mu">${f.q}× ${esc(f.u)} · ${f.kcal!=null||f.p+f.c+f.f?Math.round(kcalOf(f))+' kcal':'energy n/a'}</span><div class="mac"><b style="color:var(--p)">P ${r1(f.p*f.q)}</b><b style="color:var(--c)">C ${r1(f.c*f.q)}</b><b style="color:var(--f)">F ${r1(f.f*f.q)}</b><span>Fibre ${f.fib!=null?r1(f.fib*f.q):'–'}</span></div><span class="tag ${f.src==='off'?'v':''}">${f.src==='off'?'Verified · Open Food Facts':f.src==='est'?'Photo estimate':'Manual entry'}</span></div><div><button class="x" data-q="-1">−</button><button class="x" data-q="1">＋</button><button class="x" data-mv aria-label="Move">⇄</button><button class="x" data-df aria-label="Delete">✕</button></div></div>`}
+function renderDiary(){
+ $('#dd').textContent=day===TODAY?'Today':new Date(day+'T12:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+ const fs=dayFoods(day);$('#dl').innerHTML=fs.length?MEALS.map(([k,l,e])=>{const a=fs.filter(f=>f.meal===k);return`<div class="card"><div class="row sp"><h2>${l}</h2><span class="mu">${Math.round(a.reduce((s,f)=>s+kcalOf(f),0))} kcal</span></div>${a.map(foodRow).join('')||`<button class="btn" data-a="add" data-m="${k}" style="width:100%">Add to ${l.toLowerCase()}</button>`}</div>`}).join(''):'<div class="card" style="text-align:center;padding:32px"><div style="font-size:34px">◐</div><b>Nothing logged for this day</b><div class="mu" style="margin:6px 0 14px">Search for a food, take a photo of your meal or enter one manually.</div><button class="btn pri" data-a="add">Add food</button></div>';
+}
+/* actions */
+function addWater(ml){S.water.push({id:uid(),date:day,ml,t:Date.now()});save();if(ml>0){pourAnim(ml);celebrate(ml)}update();toast(`${ml>0?'+':'−'}${Math.abs(ml)} ml water`)}
+function addFood(it,meal,q){S.foods.push({id:uid(),date:day,meal,q,...it});S.recent=[it,...S.recent.filter(r=>r.key!==it.key)].slice(0,12);save();update();toast('✓ Added to '+meal)}
+function sheet(h,fn){const m=document.createElement('div');m.className='mod';m.innerHTML=`<div class="sh">${h}</div>`;m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);fn&&fn(m);return m}
+function foodSheet(it){const fav=()=>S.favs.some(x=>x.key===it.key);
+ sheet(`<div class="row"><div class="th">${it.img?`<img src="${esc(it.img)}" alt="" onerror="this.remove()">`:'◐'}</div><div class="fl"><b>${esc(it.name)}</b><span class="mu">per ${esc(it.u)}${it.brand?' · '+esc(it.brand):''}</span></div><button class="x" id="fv" aria-label="Favourite">${fav()?'★':'☆'}</button></div>
+ <div class="mac" style="margin:10px 0"><b style="color:var(--p)">P ${r1(it.p)}</b><b style="color:var(--c)">C ${r1(it.c)}</b><b style="color:var(--f)">F ${r1(it.f)}</b><span>Fibre ${it.fib!=null?r1(it.fib):'n/a'}</span><span>${it.kcal!=null?Math.round(it.kcal)+' kcal':'energy n/a'}</span></div>
+ <div class="grid2"><label class="mu">Servings (× ${esc(it.u)})<input id="qq" type="number" min="0.1" step="0.1" value="1"></label><label class="mu">Meal<select id="mm">${MEALS.map(([k,l])=>`<option value="${k}" ${k===defMeal()?'selected':''}>${l}</option>`).join('')}</select></label></div><button class="btn pri" id="ad" style="width:100%;margin-top:12px">Add to diary</button>`,m=>{
+  $('#fv',m).onclick=()=>{S.favs=fav()?S.favs.filter(x=>x.key!==it.key):[it,...S.favs];save();$('#fv',m).textContent=fav()?'★':'☆';renderSearch()};
+  $('#ad',m).onclick=()=>{const q=parseFloat($('#qq',m).value);if(!(q>0))return toast('Enter a quantity above 0');addFood(it,$('#mm',m).value,q);m.remove()}})}
+function manualSheet(name=''){sheet(`<h2>Enter food manually</h2><div class="mu" style="margin-bottom:8px">Values per serving. Leave unknown values empty.</div><input id="mn" placeholder="Name" value="${esc(name)}"><div class="grid2" style="margin-top:8px"><input id="mk" type="number" placeholder="kcal"><input id="mf" type="number" placeholder="Fibre g"><input id="mp" type="number" placeholder="Protein g"><input id="mc" type="number" placeholder="Carbs g"><input id="mt" type="number" placeholder="Fat g"><input id="mu" placeholder="Serving (e.g. 1 bowl)"></div><button class="btn pri" id="ms" style="width:100%;margin-top:12px">Continue</button>`,m=>{
+ $('#ms',m).onclick=()=>{const n=$('#mn',m).value.trim();if(!n)return toast('Name is required');const v=i=>{const x=parseFloat($(i,m).value);return isNaN(x)?null:x};
+  const it={key:'m:'+n.toLowerCase(),name:n,u:$('#mu',m).value.trim()||'1 serving',p:v('#mp')||0,c:v('#mc')||0,f:v('#mt')||0,fib:v('#mf'),kcal:v('#mk'),src:'manual'};
+  S.custom=[it,...S.custom.filter(x=>x.key!==it.key)];save();m.remove();renderSearch();foodSheet(it)}})}
+/* Open Food Facts */
+const OFF='https://world.openfoodfacts.org',FIELDS='code,product_name,brands,image_small_url,nutriments,serving_size';
+function mapOFF(p){const n=p.nutriments||{};if(!p.product_name)return null;return{key:'off:'+p.code,name:p.product_name,brand:(p.brands||'').split(',')[0],u:'100 g',p:+n.proteins_100g||0,c:+n.carbohydrates_100g||0,f:+n.fat_100g||0,fib:n.fiber_100g!=null?+n.fiber_100g:null,kcal:n['energy-kcal_100g']!=null?+n['energy-kcal_100g']:null,img:p.image_small_url||'',src:'off'}}
+let items=[];
+function card(it,i){return`<div class="li" data-i="${i}" style="cursor:pointer"><div class="th">${it.img?`<img loading="lazy" src="${esc(it.img)}" alt="" onerror="this.remove()">`:'◐'}</div><div class="fl"><b>${esc(it.name)}</b><span class="mu">${esc(it.brand||'')} ${it.kcal!=null?Math.round(it.kcal)+' kcal':''} · per ${esc(it.u)}</span></div><span class="tag ${it.src==='off'?'v':''}">${it.src==='off'?'Verified':'Manual'}</span></div>`}
+function renderSearch(res,msg){const sec=(t,a)=>a.length?`<h2 style="margin-top:14px">${t}</h2><div class="card" style="padding:4px 16px">${a.map(it=>{items.push(it);return card(it,items.length-1)}).join('')}</div>`:'';items=[];
+ $('#sr').innerHTML=(msg?`<div class="card mu">${msg}</div>`:'')+(res?sec('Results',res):'')+sec('Favourites',S.favs)+sec('Recent',S.recent)+sec('Custom foods',S.custom)+(!res&&!msg&&!S.favs.length&&!S.recent.length&&!S.custom.length?'<div class="mu" style="text-align:center;padding:20px">Foods you add will show up here.</div>':'')}
+let qt;$('#q').oninput=e=>{clearTimeout(qt);const v=e.target.value.trim();if(v.length<2)return renderSearch();$('#sr').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+ qt=setTimeout(async()=>{try{const r=await fetch(`${OFF}/cgi/search.pl?search_terms=${encodeURIComponent(v)}&search_simple=1&action=process&json=1&page_size=15&fields=${FIELDS}`);if(!r.ok)throw 0;const j=await r.json(),a=(j.products||[]).map(mapOFF).filter(Boolean);renderSearch(a,a.length?'':'No products found. You can enter this food manually.')}catch(e){renderSearch([],'Couldn\u2019t reach Open Food Facts. Check your connection, or enter the food manually. Your saved foods are still available below.')}},450)};
+/* events */
+function go(t){tab=t;document.body.dataset.tab=t;if(t==='prog')renderProg();$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);if(t==='search')renderSearch();if(t==='prof')prof()}
+function prof(){$('#gs').innerHTML=[['kcal','Energy kcal'],['p','Protein g'],['c','Carbs g'],['f','Fat g'],['w','Water ml']].map(([k,l])=>`<label class="mu">${l}<input type="number" min="0" data-g="${k}" value="${S.goals[k]}"></label>`).join('')}
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-a],[data-i],[data-rw],[data-d]');if(!t)return;const D=t.dataset;
+ if(D.n){nsel=D.n;return renderNutr()}if(D.t)return go(D.t);if(D.w)return addWater(+D.w);
+ if(D.d){day=D.d;return update()}
+ if(D.rw){const x=S.water.find(w=>w.id===D.rw);S.water=S.water.filter(w=>w.id!==D.rw);save();update();return toast('Entry removed')}
+ if(D.i!=null){return foodSheet(items[+D.i])}
+ const li=t.closest('[data-id]');
+ if(li){const f=S.foods.find(x=>x.id===li.dataset.id);if(!f)return;
+  if('q' in D){f.q=Math.max(.5,r1(f.q+ +D.q*.5));save();return update()}
+  if('df' in D){li.classList.add('out');return setTimeout(()=>{S.foods=S.foods.filter(x=>x.id!==f.id);save();update()},250)}
+  if('mv' in D){return sheet(`<h2>Move to</h2><div class="grid2">${MEALS.map(([k,l,e])=>`<button class="btn" data-mm="${k}">${l}</button>`).join('')}</div>`,m=>$$('[data-mm]',m).forEach(b=>b.onclick=()=>{f.meal=b.dataset.mm;save();update();m.remove()}))}}
+ switch(D.a){
+  case'photo':$('#pf').click();break;case'add':go('search');$('#q').focus();break;case'manual':manualSheet();break;
+  case'w250':addWater(250);break;case'diary':go('diary');break;
+  case'wundo':{const l=S.water.filter(w=>w.date===day).sort((a,b)=>b.t-a.t)[0];if(!l)return toast('Nothing to undo');S.water=S.water.filter(w=>w!==l);save();update();toast('Undone');break}
+  case'wc':sheet(`<h2>Custom amount</h2><input id="ca" type="number" min="1" placeholder="Millilitres"><button class="btn pri" id="cb" style="width:100%;margin-top:12px">Add water</button>`,m=>$('#cb',m).onclick=()=>{const v=+$('#ca',m).value;if(!(v>0&&v<=5000))return toast('Enter 1–5000 ml');addWater(Math.round(v));m.remove()});break;
+  case'pickday':sheet(`<h2>Choose date</h2><input type="date" id="pd" value="${day}" max="${TODAY}">`,m=>$('#pd',m).onchange=e=>{if(e.target.value){day=e.target.value;update();m.remove()}});break;
+  case'more':sheet(`<h2>More</h2><div class="grid2"><button class="btn" data-a="photo" onclick="document.querySelector('.mod').remove()">Photo of meal</button><button class="btn" data-a="manual" onclick="document.querySelector('.mod').remove()">Enter food manually</button><button class="btn" onclick="document.querySelector('.mod').remove();go('prof')">Settings &amp; data</button></div>`);break;
+  case'prev':case'next':{const d=new Date(day+'T12:00');d.setDate(d.getDate()+(D.a==='next'?1:-1));if(ymd(d)>TODAY)return;day=ymd(d);update();break}
+  case'export':$('#ex').value=JSON.stringify(S);break;
+  case'import':try{const j=JSON.parse($('#ex').value);if(!j||!Array.isArray(j.foods)||!Array.isArray(j.water))throw 0;S=Object.assign(DEF(),j);save();update();prof();toast('Backup imported')}catch(e){toast('That isn\u2019t a valid NUTRACK backup')}break;
+  case'reset':sheet(`<h2>Delete all data?</h2><div class="mu">This removes every entry, custom food and setting on this device.</div><div class="grid2" style="margin-top:12px"><button class="btn" id="no">Keep</button><button class="btn" id="yes" style="color:#ff8a8a">Delete</button></div>`,m=>{$('#no',m).onclick=()=>m.remove();$('#yes',m).onclick=()=>{S=DEF();save();update();prof();m.remove();toast('All data deleted')}})}
+});
+document.addEventListener('change',e=>{const g=e.target.dataset.g;if(g){const v=+e.target.value;if(v>0){S.goals[g]=v;save();update()}else e.target.value=S.goals[g]}});
+const sl=$('#sl');sl.oninput=()=>{tgt=Math.min(1,sl.value/S.goals.w);$('#wv').textContent=sl.value;$('#wv')._v=+sl.value};
+sl.onchange=()=>{const d=Math.round(+sl.value-wDay(day));if(d)addWater(d);else update()};
+$('#v-water').append($('#hyd'));$('#v-nutr').append($('#wkc'));document.body.dataset.tab='home';
+let nsel='p';const NI={p:['Protein','var(--p)','Builds and repairs muscle and helps you feel full.'],c:['Carbohydrates','var(--c)','Your body\u2019s main fuel for training and daily energy.'],f:['Fats','var(--f)','Supports hormones and brain health, and helps absorb vitamins A, D, E and K.']};
+function renderNutr(){const t=tot(day),k={p:t.p*4,c:t.c*4,f:t.f*9},T=k.p+k.c+k.f;
+ $('#ns').innerHTML=['p','c','f'].map(x=>`<button data-n="${x}" aria-label="${NI[x][0]}" style="flex:${T?Math.max(k[x],T*.06):1};min-width:0;border:0;border-radius:14px;cursor:pointer;background:${NI[x][1]};opacity:${x===nsel?1:.35};transition:flex 1s cubic-bezier(.34,1.3,.5,1),opacity .3s;box-shadow:${x===nsel?'0 0 22px '+NI[x][1]:'none'}"></button>`).join('');
+ const i=NI[nsel];$('#nd').innerHTML=(T?`<h2 style="color:${i[1]}">${i[0]}</h2><div class="big">${r1(t[nsel])} g</div><div class="mu">${Math.round(k[nsel])} kcal · ${Math.round(k[nsel]/T*100)}% of macro energy · ${Math.round(t[nsel]/S.goals[nsel]*100)}% of your ${S.goals[nsel]} g reference</div><p>${i[2]}</p>`:'<div class="mu">Log a food to see how your protein, carbs and fats split.</div>')+`<div class="mu">Fibre: ${r1(t.fib)} g</div>`}
+const MC=[['rap','GERMAN RAP','#3b9cff','deutschrap gym mix'],['hardtekk','HARDTEKK','#b14dff','hardtekk mix'],['gym','GYM MUSIC','#f2c14e','gym workout motivation mix'],['phonk','PHONK','#ff9f43','phonk gym mix'],['electro','ELECTRONIC','#22d3ee','electronic workout mix'],['personal','PERSONAL','#39ff88','']];
+S.music=S.music||[];let mcat='rap',cur=null,st=0;const yt=$('#yt'),ORI='https://www.youtube-nocookie.com';
+$('#eq').innerHTML=Array.from({length:28},()=>`<i style="animation-delay:${-Math.random()}s;animation-duration:${.5+Math.random()*.7}s"></i>`).join('');
+const parseYT=u=>{const l=(u.match(/[?&]list=([\w-]+)/)||[])[1],v=(u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/)||[])[1];return l||v?{l,v}:null};
+const cmd=f=>yt.contentWindow&&yt.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'*');
+function setEq(on){$('#eq').classList.toggle('on',on);$('#disc').classList.toggle('on',on);$('#pp').textContent=on?'Pause':'Play'}
+function playItem(it){const p=it&&parseYT(it.url);if(!p)return toast('That isn\u2019t a YouTube video or playlist link');cur=it;yt.src=`${ORI}/embed/${p.v||'videoseries'}?enablejsapi=1&playsinline=1&autoplay=1&rel=0${p.l?'&list='+p.l:''}`;$('#mp').classList.add('on');$('#mt').textContent=$('#nt').textContent=it.name}
+yt.onload=()=>{try{yt.contentWindow.postMessage(JSON.stringify({event:'listening',id:1}),'*')}catch(e){}};
+addEventListener('message',e=>{if(e.origin!==ORI)return;let d;try{d=JSON.parse(e.data)}catch(_){return}const s=d.event==='onStateChange'?d.info:d.info&&d.info.playerState;if(typeof s==='number'){st=s;setEq(s===1)}const n=d.info&&d.info.videoData&&d.info.videoData.title;if(d.info&&d.info.duration)$('#pgb').style.width=(d.info.currentTime/d.info.duration*100||0)+'%';if(n)$('#mt').textContent=$('#nt').textContent=n});
+function renderMusic(){const c=MC.find(x=>x[0]===mcat);const tg=-MC.indexOf(c)*60;rot+=((tg-rot)%360+540)%360-180;placeRing();$('#disc').style.setProperty('--a',c[2]);$('#ring').style.setProperty('--a',c[2]);document.body.style.setProperty('--a2',c[2]);{const tx=`${c[1]} · ${TEMPO[c[0]]} · `;$('#tick').textContent=tx.repeat(6)}
+ $('#mcs').innerHTML=MC.map(([k,l])=>`<button class="btn ${k===mcat?'on':''}" data-mc="${k}">${l}</button>`).join('');
+ const a=S.music.filter(m=>m.cat===mcat||(mcat==='personal'&&m.fav));$('#mlb').innerHTML=a.length?a.map(m=>`<div class="li"><div class="fl"><b>${esc(m.name)}</b><span class="mu">${c[1]}</span></div><button class="x" data-mf="${m.id}" aria-label="Favourite">${m.fav?'★':'☆'}</button><button class="btn" data-mp="${m.id}">Play</button><button class="x" data-md="${m.id}" aria-label="Remove">✕</button></div>`).join(''):`<div class="mu">No ${c[1]} playlists saved yet. Find one on YouTube, then paste its link below.</div>`;
+ $('#mrec').innerHTML=MC.filter(x=>x[3]).map(([k,l,c,q])=>`<a class="tile" style="--c:${c}" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}">${l} on YouTube</a>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mc],[data-mp],[data-md],[data-mf],#ya,#pp,#mx,#pv,#nx');if(!b)return;const D=b.dataset;
+ if(D.mc){mcat=D.mc;return renderMusic()}if(D.mp)return playItem(S.music.find(m=>m.id===D.mp));
+ if(D.mf){const m=S.music.find(x=>x.id===D.mf);m.fav=!m.fav;save();return renderMusic()}if(D.md){S.music=S.music.filter(m=>m.id!==D.md);save();return renderMusic()}
+ if(b.id==='pp')return cur?cmd(st===1?'pauseVideo':'playVideo'):toast('Pick a playlist first');
+ if(b.id==='pv')return cmd('previousVideo');if(b.id==='nx')return cmd('nextVideo');
+ if(b.id==='mx'){yt.src='about:blank';$('#mp').classList.remove('on');cur=null;st=0;$('#nt').textContent='Pick a playlist to start';return setEq(false)}
+ if(b.id==='ya'){const u=$('#yu').value.trim(),p=parseYT(u);if(!p)return toast('Paste a YouTube video or playlist link');const it={id:uid(),name:$('#yn').value.trim()||(p.l?'Playlist ':'Video ')+(p.l||p.v).slice(0,8),url:u,cat:mcat};S.music.unshift(it);save();$('#yu').value=$('#yn').value='';renderMusic();playItem(it)}});
+let rot=0,drag=null,moved=false;const ringEl=$('#ring');
+ringEl.insertAdjacentHTML('beforeend',MC.map(([k,l,c])=>`<button class="rn" data-mc="${k}" style="--c:${c}">${l}</button>`).join(''));
+function placeRing(){$$('.rn',ringEl).forEach((b,i)=>{const a=i*60+rot,n=((a%360)+360)%360;b.style.transform=`rotate(${a}deg) translateY(-148px) rotate(${-a}deg)`;b.classList.toggle('sel',n<30||n>330)})}
+function snapRing(){rot=Math.round(rot/60)*60;ringEl.classList.remove('drag');const i=((-rot/60)%6+6)%6;mcat=MC[i][0];renderMusic()}
+ringEl.addEventListener('pointerdown',e=>{drag={x:e.clientX,r:rot};moved=false});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6){moved=true;ringEl.classList.add('drag')}if(moved){rot=drag.r+dx*.6;placeRing()}});
+addEventListener('pointerup',()=>{if(drag&&moved)snapRing();drag=null});
+ringEl.addEventListener('click',e=>{if(moved){e.stopPropagation();moved=false}},true);
+let wt;ringEl.addEventListener('wheel',e=>{if(!e.deltaX&&Math.abs(e.deltaY)>0)return;e.preventDefault();ringEl.classList.add('drag');rot-=e.deltaX*.4;placeRing();clearTimeout(wt);wt=setTimeout(snapRing,150)},{passive:false});
+/* onboarding */
+const OQ=[{k:'name',q:'What should we call you?',t:'text'},{k:'age',q:'How old are you?',t:'num',u:'years',min:10,max:100},{k:'h',q:'How tall are you?',t:'num',u:'cm',min:100,max:230,opt:1},{k:'wt',q:'What is your current weight? Optional.',t:'num',u:'kg',min:25,max:300,opt:1},
+{k:'goals',q:'What do you want to achieve?',t:'multi',o:['Build muscle','Improve strength','Improve endurance','Become more athletic','Improve general health','Improve fitness']},
+{k:'freq',q:'How many times per week do you train?',t:'chips',o:['0','1–2','3–4','5–6','7'],opt:1},{k:'place',q:'Gym or home?',t:'chips',o:['Gym','Home','Both'],opt:1},{k:'types',q:'What training do you enjoy?',t:'multi',o:['Lifting','Running','Cycling','Bodyweight','Sports','Yoga and mobility'],opt:1},
+{k:'sleep',q:'How many hours do you usually sleep?',t:'chips',o:['Under 6','6–7','7–8','8 or more'],opt:1},{k:'water',q:'About how much water do you drink daily?',t:'chips',o:['Under 1 L','1–2 L','2–3 L','3 L or more'],opt:1},{k:'act',q:'How active are you during the day?',t:'chips',o:['Mostly seated','Light','Active','Very active'],opt:1},
+{k:'track',q:'Do you track your nutrition?',t:'chips',o:['Yes','Sometimes','No'],opt:1},{k:'tp',q:'Do you want to track protein?',t:'chips',o:['Yes','No'],opt:1},{k:'tcf',q:'Do you want to track carbohydrates and fats?',t:'chips',o:['Yes','No'],opt:1}];
+let oi=0,ans={};
+function obStep(){const q=OQ[oi],box=$('#ob .box'),el=document.createElement('div');el.className='os '+(oi%2?'a':'b');const v=ans[q.k];
+ const ctl=q.t==='text'||q.t==='num'?`<input id="oi" ${q.t==='num'?'type="number" inputmode="decimal" placeholder="'+q.u+'"':'placeholder="Your name"'} value="${esc(v??'')}" autocomplete="off">`:`<div class="oc">${q.o.map((o,i)=>`<button class="btn ${(Array.isArray(v)?v.includes(o):v===o)?'on':''}" data-oc="${i}">${esc(o)}</button>`).join('')}</div>`;
+ el.innerHTML=`<div class="mu">${oi+1} of ${OQ.length}${q.opt?' · optional':''}</div><h1>${q.q}</h1>${ctl}<div class="row" style="margin-top:22px">${oi?'<button class="btn" data-ob="back">Back</button>':''}<button class="btn pri" data-ob="next" style="flex:1">${oi===OQ.length-1?'Finish':'Next'}</button>${q.opt?'<button class="btn" data-ob="skip">Skip</button>':''}</div>`;
+ const old=$('.os',box);if(old){old.classList.add('x');setTimeout(()=>old.remove(),350)}box.appendChild(el);$('#ob').style.setProperty('--oh',(oi*26+130)%360);$('#obp').style.width=(oi+1)/OQ.length*100+'%';const i=$('#oi',el);i&&setTimeout(()=>i.focus({preventScroll:true}),350)}
+function obNext(skip){const q=OQ[oi];let v=ans[q.k];if(q.t==='text'||q.t==='num'){v=$('#oi').value.trim();if(q.t==='num'&&v!==''){v=+v;if(!(v>=q.min&&v<=q.max))return toast(`Enter ${q.min}–${q.max} ${q.u}`)}}
+ const em=v===''||v==null||(Array.isArray(v)&&!v.length);if(skip||(em&&q.opt))delete ans[q.k];else if(em)return toast('Please answer this one to continue');else ans[q.k]=v;
+ if(oi<OQ.length-1){oi++;return obStep()}
+ S.profile={...ans,done:true};applyAnswers();save();$('#ob').hidden=true;update();toast('Welcome, '+S.profile.name)}
+function applyAnswers(){const p=S.profile;if(p.age>=18&&p.wt)S.goals.p=Math.min(200,Math.max(60,Math.round(p.wt*1.4)))}
+function applyP(){const p=S.profile||{},n=p.name||'You';const m=$('#v-home>.card .mu');if(m&&p.name)m.textContent=p.name+'\u2019s energy today';
+ [['p',p.tp==='No'],['c',p.tcf==='No'],['f',p.tcf==='No']].forEach(([k,h])=>$('#rp'+k).closest('.rings>div').hidden=h);
+ $('#av').textContent=n[0].toUpperCase();$('#av').style.background=`linear-gradient(135deg,hsl(${[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%360} 90% 60%),#3b9cff)`;$('#an').textContent=n;$('#as').textContent=acctEmail()+' · '+(DB?'Synced to your Claude account.':'Saved on this device.')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ob],[data-oc]');if(!b)return;const D=b.dataset,q=OQ[oi];
+ if(D.oc!=null){const o=q.o[+D.oc];if(q.t==='multi'){const a=ans[q.k]||[];ans[q.k]=a.includes(o)?a.filter(x=>x!==o):[...a,o]}else ans[q.k]=ans[q.k]===o?undefined:o;return $$('[data-oc]').forEach((x,i)=>x.classList.toggle('on',Array.isArray(ans[q.k])?ans[q.k].includes(q.o[i]):ans[q.k]===q.o[i]))}
+ if(D.ob==='next')obNext();if(D.ob==='skip')obNext(1);if(D.ob==='back'){oi--;obStep()}if(D.ob==='retake'){oi=0;ans={...(S.profile||{})};$('#ob').hidden=false;obStep()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='oi')obNext()});
+/* hydration celebration */
+function celebrate(ml){const o=$('#wcf');o.querySelectorAll('.dp,.lq').forEach(x=>x.remove());const l=document.createElement('div');l.className='lq';o.prepend(l);for(let i=0;i<14;i++){const d=document.createElement('i');d.className='dp';d.style.left=Math.random()*100+'%';d.style.animationDelay=Math.random()*.6+'s';o.appendChild(d)}
+ $('#wcm').textContent='+'+ml+' ML WATER LOGGED';o.classList.add('on');clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>o.classList.remove('on'),RM?1200:2200)}
+$('#wcf').onclick=()=>$('#wcf').classList.remove('on');
+/* progress */
+const dAct=d=>{const tr=S.act.filter(a=>a.date===d&&a.type==='train').reduce((s,a)=>s+a.v,0),sl=S.act.filter(a=>a.date===d&&a.type==='sleep').pop();return{w:wDay(d)>=S.goals.w,f:dayFoods(d).length>0,t:tr,s:sl?sl.v:null}};
+function renderProg(){const ds=[...new Set([...S.foods.map(f=>f.date),...S.water.map(w=>w.date),...S.act.map(a=>a.date)])];let pts=0,tr=0,wg=0,sl=[];
+ ds.forEach(d=>{const a=dAct(d);pts+=(a.w?10:0)+(a.f?5:0)+(a.t?10:0)+(a.s!=null?5:0);tr+=a.t?1:0;wg+=a.w?1:0;a.s!=null&&sl.push(a.s)});
+ let st=0;for(let i=0;i<90;i++){const a=dAct(ymd(Date.now()-i*864e5));if(a.w||a.f||a.t||a.s!=null)st++;else if(i>0)break}
+ const lv=Math.min(8,1+Math.floor(Math.sqrt(pts/8))),hue=130+lv*28,n=Math.min(12,3+lv),pp=[...Array(n)].map((_,i)=>{const a=i/n*6.283-1.571;return(Math.cos(a)*38).toFixed(1)+','+(Math.sin(a)*38).toFixed(1)}).join(' ');
+ $('#fig').innerHTML=`<defs><radialGradient id="fg"><stop offset="0" stop-color="hsl(${hue} 100% 75%)"/><stop offset="1" stop-color="hsl(${hue+60} 90% 45%)"/></radialGradient></defs>`+[...Array(lv)].map((_,i)=>`<g class="orb2" style="animation-duration:${8+i*3}s;animation-direction:${i%2?'reverse':'normal'}"><circle r="${52+i*5.5}" fill="none" stroke="hsl(${hue+i*20} 90% 60%)" stroke-opacity=".4" stroke-dasharray="${2+i*3} 6"/><circle cx="${52+i*5.5}" r="3.5" fill="hsl(${hue+i*20} 100% 70%)"/></g>`).join('')+`<polygon points="${pp}" fill="url(#fg)" style="filter:drop-shadow(0 0 14px hsl(${hue} 100% 60%))"/>`;
+ $('#flv').textContent='Level '+lv;$('#fpt').textContent=`${pts} points · ${st}-day streak. Water goals, meals, workouts and sleep all add up.`;
+ const w7=[...Array(7)].map((_,i)=>ymd(Date.now()-(6-i)*864e5)),A7=w7.map(dAct);
+ $('#pw').innerHTML=w7.map((d,i)=>`<button style="cursor:default"><u style="width:${Math.min(100,wDay(d)/S.goals.w*100)}%"></u><i style="height:${Math.max(3,Math.min(72,A7[i].t/60*72))}px"></i>${new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'narrow'})}</button>`).join('');
+ const s7=A7.filter(a=>a.s!=null).map(a=>a.s);$('#pl').textContent=`Bars: workout minutes. Blue line: water. ${A7.filter(a=>a.t).length} workouts · ${s7.length?'average sleep '+r1(s7.reduce((a,b)=>a+b,0)/s7.length)+' h':'no sleep logged'} · water goal reached ${A7.filter(a=>a.w).length} days`;
+ const L=[['First water log',S.water.length>0],['Reached a water goal',wg>0],['3-day streak',st>=3],['First workout',tr>0],['5 workout days',tr>=5],['Slept 7 hours or more',sl.some(x=>x>=7)],['All four meals in one day',ds.some(d=>MEALS.every(([k])=>dayFoods(d).some(f=>f.meal===k)))]];
+ $('#ach').innerHTML=L.map(([t,ok])=>`<div class="li"><span style="color:${ok?'#39ff88':'var(--mu)'}">${ok?'●':'○'}</span><b>${t}</b></div>`).join('')}
+document.addEventListener('click',e=>{const id=e.target.id;if(id==='ta'){const v=+$('#wmin').value;if(!(v>0&&v<=600))return toast('Enter 1–600 minutes');S.act.push({id:uid(),date:day,type:'train',v});save();$('#wmin').value='';renderProg();toast('Workout logged')}
+ if(id==='sa'){const v=+$('#shr').value;if(!(v>0&&v<=16))return toast('Enter 1–16 hours');S.act.push({id:uid(),date:day,type:'sleep',v});save();$('#shr').value='';renderProg();toast('Sleep logged')}});
+/* atmosphere */
+{let ly=scrollY,vt;addEventListener('scroll',()=>{const r=document.documentElement,m=Math.max(1,r.scrollHeight-innerHeight);r.style.setProperty('--sh',scrollY/m*140);r.style.setProperty('--sv',Math.min(1,Math.abs(scrollY-ly)/50).toFixed(2));ly=scrollY;clearTimeout(vt);vt=setTimeout(()=>r.style.setProperty('--sv',0),140)},{passive:true});
+ if(!RM)for(let i=0;i<14;i++){const p=document.createElement('i');p.className='pt';p.style.cssText=`left:${Math.random()*100}%;animation-duration:${9+Math.random()*12}s;animation-delay:${-Math.random()*15}s`;document.body.appendChild(p)}}
+/* account sync */
+(async()=>{try{const [u,d]=await Promise.all([claude.use('user'),claude.use('db')]);if(!u||!d||!SK)return;const id=await u.id();if(!id)return;const ref=d.doc('data/users/'+id+'/a'+SK),sn=await ref.get();DB=ref;
+ if(sn.exists&&!sn.metadata.fromCache&&(sn.data().upd||0)>(S.upd||0)){S=Object.assign(DEF(),JSON.parse(JSON.stringify(sn.data())));try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(S.profile&&S.profile.done)$('#ob').hidden=true;update();renderMusic()}
+ else if(S.profile||S.foods.length||S.water.length||S.music.length)ref.set(JSON.parse(JSON.stringify(S)));applyP()}catch(e){}})();
+/* photo analysis */
+const shrink=(file,max=1024)=>new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.85)};im.onerror=rej;im.src=u});
+$('#pf').onchange=e=>{const f=e.target.files[0];e.target.value='';f&&analyse(f)};
+async function analyse(file){const m=sheet('<h2>Analysing your photo</h2><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="mu">This takes a few seconds.</div>');
+ try{const sm=await claude.use('sample');if(!sm)throw{code:'na'};const lim=await sm.limits();if(!lim.images)throw{code:'na'};const img=await shrink(file);
+  const r=await sm.json('You are a nutrition estimator. Look at this photo. List each distinct food item with your best estimate of its weight in grams and its nutrition for that weight. If the photo shows a nutrition label, read the printed values instead of guessing. Reply with JSON only: {"items":[{"name":string,"grams":number,"kcal":number,"p":number,"c":number,"f":number,"fib":number}],"note":string}. p, c, f and fib are grams. If there is no food, return {"items":[],"note":"..."}. note is one short sentence about your confidence.',{images:[img],cache:false});
+  m.remove();resultSheet(r)}catch(e){m.remove();toast(e&&e.code==='not_granted'?'Allow access to analyse photos':e&&e.code==='na'?'Photo analysis isn\u2019t available in this view':'Couldn\u2019t analyse that photo. Try a clearer one.')}}
+function resultSheet(r){const it=((r&&r.items)||[]).map(i=>({n:String(i.name||'').slice(0,60),g:Math.max(1,+i.grams||0),kcal:+i.kcal||0,p:+i.p||0,c:+i.c||0,f:+i.f||0,fib:+i.fib||0})).filter(i=>i.n);
+ if(!it.length)return sheet(`<h2>No food found</h2><div class="mu">${esc((r&&r.note)||'Try a closer, well-lit photo of the food.')}</div>`);
+ sheet(`<h2>What\u2019s in your meal</h2><div class="mu" style="margin-bottom:8px">AI estimate from the photo. Not verified: adjust the grams if they look off.</div><div id="ri">${it.map((i,x)=>`<div class="li"><div class="fl"><b>${esc(i.n)}</b><span class="mu" id="rv${x}"></span></div><input type="number" min="1" value="${Math.round(i.g)}" data-rg="${x}" style="width:84px" aria-label="Grams"><span class="mu">g</span></div>`).join('')}</div><div class="card" style="margin:12px 0"><div class="big" id="rk"></div><div class="mac" id="rm" style="font-size:13px"></div></div><div class="mu">${esc((r&&r.note)||'')}</div><label class="mu">Meal<select id="rmeal">${MEALS.map(([k,l])=>`<option value="${k}" ${k===defMeal()?'selected':''}>${l}</option>`).join('')}</select></label><button class="btn pri" id="radd" style="width:100%;margin-top:12px">Add to diary</button>`,m=>{
+  const gs=()=>it.map((i,x)=>Math.max(0,+$(`[data-rg="${x}"]`,m).value||0)),sc=(i,g)=>g/i.g;
+  const calc=()=>{const g=gs();let T={k:0,p:0,c:0,f:0};it.forEach((i,x)=>{const k=sc(i,g[x]);T.k+=i.kcal*k;T.p+=i.p*k;T.c+=i.c*k;T.f+=i.f*k;$('#rv'+x,m).textContent=`${Math.round(i.kcal*k)} kcal · P ${r1(i.p*k)} · C ${r1(i.c*k)} · F ${r1(i.f*k)}`});$('#rk',m).textContent=Math.round(T.k)+' kcal';$('#rm',m).innerHTML=`<b style="color:var(--p)">Protein ${r1(T.p)} g</b><b style="color:var(--c)">Carbs ${r1(T.c)} g</b><b style="color:var(--f)">Fat ${r1(T.f)} g</b>`};
+  m.addEventListener('input',calc);calc();
+  $('#radd',m).onclick=()=>{const g=gs(),meal=$('#rmeal',m).value;it.forEach((i,x)=>{if(!g[x])return;const k=sc(i,g[x]);S.foods.push({id:uid(),date:day,meal,q:1,key:'est:'+i.n.toLowerCase(),name:i.n,u:Math.round(g[x])+' g (estimate)',p:r1(i.p*k),c:r1(i.c*k),f:r1(i.f*k),fib:r1(i.fib*k),kcal:Math.round(i.kcal*k),src:'est'})});save();update();m.remove();toast('Added to '+meal)}})}
+const TEMPO={rap:'typical 85–100 BPM',hardtekk:'typical 150–170 BPM',gym:'typical 120–140 BPM',phonk:'typical 130–150 BPM',electro:'typical 120–135 BPM',personal:'your picks'},BPM={rap:92,hardtekk:165,gym:128,phonk:140,electro:126,personal:120};
+{const vz=$('#vz'),vx=vz.getContext('2d');let amp=.08,vph=0;
+ function vf(){requestAnimationFrame(vf);if(tab!=='music'||document.hidden)return;const on=st===1;amp+=((on?1:.1)-amp)*.06;const c=MC.find(x=>x[0]===mcat)[2];vph+=(BPM[mcat]||120)/60*.02;
+  vx.clearRect(0,0,340,340);vx.save();vx.translate(170,170);vx.strokeStyle=c;vx.lineWidth=3;vx.lineCap='round';const beat=on?Math.pow(Math.abs(Math.sin(vph*Math.PI*8)),6):0;
+  for(let i=0;i<72;i++){const a=i/72*6.283-1.571,w=(Math.sin(i*.7+vph*20)+Math.sin(i*1.9-vph*30)*.6+Math.sin(i*.31+vph*8))/2.6+.5,h=5+(w*34+beat*24)*amp;vx.globalAlpha=.35+.65*amp*w;vx.beginPath();vx.moveTo(Math.cos(a)*84,Math.sin(a)*84);vx.lineTo(Math.cos(a)*(84+h),Math.sin(a)*(84+h));vx.stroke()}vx.restore()}
+ if(!RM)vf()}
+/* workout timer */
+const WP=[[30,15,8],[45,15,6],[60,30,5],[20,10,8]];let wsel=0,wo=null,ac;
+const wl=()=>{$('#wpre').innerHTML=WP.map(([w,r,n],i)=>`<button class="btn ${i===wsel?'on':''}" data-wp="${i}">${w}s / ${r}s × ${n}</button>`).join('')};
+function beep(f=880,d=.15){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function woShow(){const p=$('#wrp');if(!wo){$('#wrt').textContent=WP[wsel][0];$('#wrl').textContent='Work seconds / rest seconds × rounds';p.style.strokeDashoffset=0;p.style.stroke='#39ff88';return}const len=wo.ph==='work'?wo.w:wo.r;$('#wrt').textContent=wo.left;$('#wrl').textContent=`Round ${wo.i} of ${wo.n} · ${wo.ph==='work'?'WORK':'REST'}`;p.style.stroke=wo.ph==='work'?'#39ff88':'#3b9cff';p.style.strokeDashoffset=CI*(1-wo.left/len)}
+function woEnd(done){clearInterval(woEnd.t);const m=wo?Math.max(1,Math.round(wo.n*wo.w/60)):0;wo=null;$('#wgo').textContent='Start';woShow();if(done){S.act.push({id:uid(),date:TODAY,type:'train',v:m});save();toast(`Workout complete. ${m} min logged`);beep(1200,.5)}}
+function woTick(){if(!wo)return;wo.left--;if(wo.left<=3&&wo.left>0)beep(660,.08);if(wo.left<=0){if(wo.ph==='work'&&wo.r>0){wo.ph='rest';wo.left=wo.r;beep(520,.3)}else{if(wo.i>=wo.n)return woEnd(true);wo.i++;wo.ph='work';wo.left=wo.w;beep(1000,.3)}}woShow()}
+$('#wgo').onclick=()=>{if(wo)return woEnd(false);const[w,r,n]=WP[wsel];wo={w,r,n,i:1,ph:'work',left:w};$('#wgo').textContent='Stop';beep(1000,.3);woShow();woEnd.t=setInterval(woTick,1000)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wp]');if(!b||wo)return;wsel=+b.dataset.wp;wl();woShow()});
+wl();woShow();
+renderMusic();
+update();
+if(!SK)$('#au').hidden=false;else if(!(S.profile&&S.profile.done)){$('#ob').hidden=false;obStep()}
+function acctEmail(){try{return(JSON.parse(localStorage.getItem('nutrack.accts')||'{}')[SK]||{}).e||''}catch(e){return''}}
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pw(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256))}
+const eid=async e=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(e))).slice(0,16);
+{let mode=1;const set=m=>{mode=m;$('#au1').classList.toggle('on',m===1);$('#au2').classList.toggle('on',m===2);$('#ac').hidden=m===1;$('#ap').autocomplete=m===1?'current-password':'new-password';$('#ago').textContent=m===1?'Sign in':'Create account';$('#aer').textContent=''};
+ $('#au1').onclick=()=>set(1);$('#au2').onclick=()=>set(2);
+ const A=()=>{try{return JSON.parse(localStorage.getItem('nutrack.accts')||'{}')}catch(e){return{}}};
+ async function submit(){const e=$('#ae').value.trim().toLowerCase(),p=$('#ap').value,er=t=>{$('#aer').textContent=t};
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return er('Enter a valid email address.');if(p.length<8)return er('Use at least 8 characters for the password.');
+  if(!(window.crypto&&crypto.subtle))return er('This browser can\u2019t secure passwords here. Open the link over HTTPS.');
+  const id=await eid(e),ac=A();
+  if(mode===2){if($('#ac').value!==p)return er('The passwords don\u2019t match.');if(ac[id])return er('An account with this email already exists. Sign in instead.');
+   const salt=hex(crypto.getRandomValues(new Uint8Array(16)));ac[id]={e,s:salt,h:await pw(p,salt)};
+   try{localStorage.setItem('nutrack.accts',JSON.stringify(ac));const old=localStorage.getItem('nutrack.v1');if(old){localStorage.setItem('nutrack.v1.'+id,old);localStorage.removeItem('nutrack.v1')}}catch(x){return er('Couldn\u2019t save the account. Storage is blocked in this browser.')}}
+  else{const a=ac[id];if(!a||await pw(p,a.s)!==a.h)return er('Email or password is incorrect.')}
+  try{localStorage.setItem('nutrack.sess',id)}catch(x){return er('Couldn\u2019t stay signed in. Storage is blocked in this browser.')}location.reload()}
+ $('#ago').onclick=submit;$('#ap').onkeydown=$('#ac').onkeydown=e=>{if(e.key==='Enter')submit()}}
+$('#so').onclick=()=>{try{localStorage.removeItem('nutrack.sess')}catch(e){}location.reload()};
+</script>
+</body>
+</html>
